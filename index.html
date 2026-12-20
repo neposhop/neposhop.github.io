@@ -79,6 +79,25 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd)
 .row b{font-weight:600;text-align:right}
 .row b.pend{font-weight:400;color:var(--mu)}
 .mb .btn{margin-top:12px;padding:12px}
+
+.card{position:relative}
+.catsec{margin-bottom:28px}
+.cat-t{font-family:Georgia,"Times New Roman",serif;font-size:23px;margin:8px 0 12px;display:flex;align-items:baseline;gap:8px}
+.cat-t span{font:400 14px system-ui,sans-serif;color:var(--mu)}
+.tagA{display:none;position:absolute;top:10px;left:10px;z-index:2;background:rgba(27,36,34,.88);color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;padding:5px 11px;border-radius:99px}
+.agot .tagA{display:block}
+.agot img{filter:grayscale(1);opacity:.7}
+.agot .name,.agot .price{opacity:.6}
+.btn.off{background:var(--bd);color:var(--mu);pointer-events:none}
+.avisa{display:none;text-align:center;font-size:13px;color:var(--mu);margin-top:9px;text-decoration:underline}
+.agot .avisa{display:block}
+.adm{display:none}
+body.admin .adm-b{display:block;width:100%;margin-top:9px;padding:9px;border-radius:10px;border:1.5px dashed var(--gold);background:transparent;color:var(--tx);font-weight:700;font-size:13px;cursor:pointer}
+.admbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#111;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px;z-index:70;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.admbar[hidden]{display:none}
+.admbar button{background:#2b2b2b;color:#fff;border:0;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
+.lnk{background:none;border:0;color:var(--mu);text-decoration:underline;margin-top:12px;width:100%;font-size:14px;cursor:pointer}
+#adtok{margin-top:6px}
 </style>
 </head>
 <body>
@@ -106,6 +125,8 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd)
 <footer>© Nepo Shop</footer>
 </div>
 <div class="md" id="md" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><button class="x" id="mx" type="button" aria-label="Cerrar">×</button><img id="mi" alt=""><div class="mb"><h3 id="mt"></h3><p class="price" id="mp"></p><p class="feat" id="mf"></p><div id="ml"></div><a class="btn" id="mw" rel="noopener" href="#">Pedir por WhatsApp</a></div></div></div>
+<div class="admbar" id="admbar" hidden><span id="admmsg">Modo administrador</span><span><button id="admview" type="button">Ver como cliente</button> <button id="admexit" type="button">Salir</button></span></div>
+<div class="md" id="adlog" hidden><div class="sheet"><div class="mb"><h3>Modo administrador</h3><p class="feat">Pega aquí tu token de GitHub. Solo se guarda en este teléfono y sirve para marcar productos como agotados.</p><input id="adtok" type="password" autocomplete="off" placeholder="Token de GitHub"><p class="feat" id="aderr" style="margin-top:8px"></p><button class="btn" id="adgo" type="button" style="width:100%;border:0;cursor:pointer">Entrar</button><button class="lnk" id="adno" type="button">Cancelar</button></div></div></div>
 <script>
 const WA="5358700606",M=encodeURIComponent("Hola Nepo Shop, quisiera más información.");
 document.querySelectorAll(".hero .wa,.ct .wa").forEach(function(a){a.href="whatsapp://send?phone="+WA+"&text="+M;a.dataset.w="https://wa.me/"+WA+"?text="+M});
@@ -119,6 +140,7 @@ function apply(){
   c.hidden=!ok;if(ok)n++});
  document.getElementById("meta").textContent=n+(n===1?" producto":" productos");
  document.getElementById("empty").hidden=n>0;
+ document.querySelectorAll(".catsec").forEach(function(s){var k=s.querySelectorAll(".card:not([hidden])").length;s.hidden=!k;s.querySelector(".cat-t span").textContent="("+k+")"});
 }
 document.getElementById("q").addEventListener("input",function(e){term=e.target.value;apply()});
 document.querySelectorAll(".chip").forEach(function(b){b.addEventListener("click",function(){cat=b.dataset.cat;document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x===b)});apply()})});
@@ -140,14 +162,77 @@ function openM(c){
   var a=document.createElement("span");a.textContent=r[0];
   var v=document.createElement("b");v.textContent=r[1]||"Consultar por WhatsApp";if(!r[1])v.className="pend";
   d.appendChild(a);d.appendChild(v);L.appendChild(d)});
- var w=document.getElementById("mw");w.href=b.getAttribute("href");w.dataset.w=b.dataset.w;
+ var w=document.getElementById("mw");w.href=b.getAttribute("href");w.dataset.w=b.dataset.w;var off=c.classList.contains("agot");w.textContent=off?"Agotado":"Pedir por WhatsApp";w.classList.toggle("off",off);
  md.hidden=false;document.body.style.overflow="hidden";
 }
 document.addEventListener("click",function(e){
  if(e.target===md||e.target.id==="mx"){closeM();return}
  var c=e.target.closest&&e.target.closest(".card");
- if(c&&!e.target.closest("a"))openM(c)});
+ if(c&&!e.target.closest("a")&&!e.target.closest("button"))openM(c)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
+
+/* ---- Agrupar por categorías ---- */
+var cg=document.getElementById("cg"),cards=[].slice.call(cg.querySelectorAll(".card"));
+function slug(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+var orden=["Perfumes","Electrodomésticos","Hogar","Calzado","Bicis y motos","Energía solar","Otros"];
+cards.forEach(function(c,i){if(orden.indexOf(c.dataset.c)<0)orden.push(c.dataset.c);c.dataset.i=i;c.dataset.id=slug(c.querySelector(".name").textContent)});
+cg.className="cgs";cg.innerHTML="";
+orden.forEach(function(k){var L=cards.filter(function(c){return c.dataset.c===k});if(!L.length)return;
+ var s=document.createElement("section");s.className="catsec";s.dataset.c=k;
+ s.innerHTML='<h3 class="cat-t">'+k+' <span></span></h3><div class="cg"></div>';
+ var g=s.querySelector(".cg");L.forEach(function(c){g.appendChild(c)});cg.appendChild(s)});
+cards.forEach(function(c){
+ var nm=c.querySelector(".name").textContent,info=c.querySelector(".info");
+ var bd=document.createElement("span");bd.className="tagA";bd.textContent="AGOTADO";c.insertBefore(bd,c.firstChild);
+ var m2=encodeURIComponent("Hola, avísame cuando llegue: "+nm);
+ var av=document.createElement("a");av.className="avisa";av.textContent="Avísame cuando llegue";av.href="whatsapp://send?phone="+WA+"&text="+m2;av.dataset.w="https://wa.me/"+WA+"?text="+m2;info.appendChild(av);
+ var ab=document.createElement("button");ab.type="button";ab.className="adm adm-b";ab.textContent="Marcar como agotado";info.appendChild(ab)});
+
+/* ---- Agotados (lo ve el cliente) ---- */
+var AG={};
+function setAgot(c,f){c.classList.toggle("agot",f);var b=c.querySelector(".btn.wa");b.classList.toggle("off",f);b.textContent=f?"Agotado":"Pedir por WhatsApp";c.querySelector(".adm-b").textContent=f?"Volver a marcar como disponible":"Marcar como agotado"}
+function ordenar(){document.querySelectorAll(".catsec .cg").forEach(function(g){var cs=[].slice.call(g.children);cs.sort(function(a,b){var x=a.classList.contains("agot")?1:0,y=b.classList.contains("agot")?1:0;return x-y||(+a.dataset.i)-(+b.dataset.i)});cs.forEach(function(c){g.appendChild(c)})})}
+function aplicarAg(){cards.forEach(function(c){setAgot(c,!!AG[c.dataset.id])});ordenar()}
+function cargarPublico(){fetch("agotados.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.agotados){AG={};d.agotados.forEach(function(x){AG[x]=1});aplicarAg()}}).catch(function(){})}
+
+/* ---- Modo administrador (solo con tu token) ---- */
+var TOK="";try{TOK=localStorage.getItem("nepo_tok")||""}catch(e){}
+var REPO=/\.github\.io$/.test(location.hostname)?location.hostname.split(".")[0]+"/"+location.hostname:"neposhop/neposhop.github.io";
+var admbar=document.getElementById("admbar"),adlog=document.getElementById("adlog");
+function aviso(x){document.getElementById("admmsg").textContent=x}
+function api(path,opt){opt=opt||{};opt.headers=Object.assign({"Accept":"application/vnd.github+json","Authorization":"Bearer "+TOK},opt.headers||{});return fetch("https://api.github.com/repos/"+REPO+path,opt)}
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function b64d(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))))}
+async function leerEstado(){var r=await api("/contents/agotados.json?t="+Date.now(),{cache:"no-store"});if(r.status===404)return{sha:null,lista:[]};if(!r.ok)throw r;var j=await r.json();var d={};try{d=JSON.parse(b64d(j.content))}catch(e){}return{sha:j.sha,lista:d.agotados||[]}}
+async function alternar(c){
+ var id=c.dataset.id,quiere=!c.classList.contains("agot"),nm=c.querySelector(".name").textContent;
+ aviso("Guardando…");
+ try{
+  for(var i=0;i<2;i++){
+   var e=await leerEstado(),L=e.lista.filter(function(x){return x!==id});if(quiere)L.push(id);
+   var body={message:(quiere?"Agotado: ":"Disponible: ")+nm,content:b64e(JSON.stringify({agotados:L},null,1))};if(e.sha)body.sha=e.sha;
+   var r=await api("/contents/agotados.json",{method:"PUT",body:JSON.stringify(body)});
+   if(r.ok){AG={};L.forEach(function(x){AG[x]=1});aplicarAg();aviso("Guardado ✓ Tus clientes lo verán en 1 a 3 minutos");return}
+   if(r.status!==409&&r.status!==422)throw r}
+  aviso("No se pudo guardar. Intenta otra vez.")
+ }catch(err){var s=err&&err.status;aviso(s===401?"Token inválido o vencido. Toca Salir y entra de nuevo.":(s===403||s===404)?"Sin permiso: el token necesita Contents: Read and write en este repositorio.":"Sin conexión o error al guardar.")}}
+function entrarAdmin(){document.body.classList.add("admin");admbar.hidden=false;aviso("Modo administrador");
+ leerEstado().then(function(e){AG={};e.lista.forEach(function(x){AG[x]=1});aplicarAg()}).catch(function(){})}
+function abrirLogin(){document.getElementById("adtok").value="";document.getElementById("aderr").textContent="";adlog.hidden=false}
+document.getElementById("adno").addEventListener("click",function(){adlog.hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname)});
+document.getElementById("adgo").addEventListener("click",async function(){
+ var v=document.getElementById("adtok").value.trim(),er=document.getElementById("aderr");
+ if(!v){er.textContent="Pega tu token.";return}
+ TOK=v;er.textContent="Comprobando…";
+ try{var r=await api("");if(!r.ok){TOK="";er.textContent=r.status===401?"Ese token no es válido.":"El token no tiene acceso a este repositorio.";return}
+  try{localStorage.setItem("nepo_tok",v)}catch(e){}
+  adlog.hidden=true;entrarAdmin()}catch(e){TOK="";er.textContent="Sin conexión. Intenta de nuevo."}});
+document.getElementById("admexit").addEventListener("click",function(){try{localStorage.removeItem("nepo_tok")}catch(e){}TOK="";document.body.classList.remove("admin");admbar.hidden=true;cargarPublico()});
+document.getElementById("admview").addEventListener("click",function(){var on=document.body.classList.toggle("admin");this.textContent=on?"Ver como cliente":"Volver a modo admin"});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".adm-b");if(b){e.preventDefault();alternar(b.closest(".card"))}});
+window.addEventListener("hashchange",function(){if(location.hash==="#admin"&&!TOK)abrirLogin()});
+apply();
+if(TOK)entrarAdmin();else{cargarPublico();if(location.hash==="#admin")abrirLogin()}
 </script>
 </body>
 </html>
