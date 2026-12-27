@@ -119,19 +119,30 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd)
 .op .pr{color:var(--mu);font-size:13px;margin-top:2px}
 .opv{margin-top:14px;text-align:center;color:var(--mu);font-size:15px}
 .opv p{margin-bottom:12px}
+.hrow{display:flex;gap:10px;justify-content:center;margin:0 0 22px;flex-wrap:wrap}
+.hi{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid rgba(243,239,230,.35);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;min-width:88px}
+.card{position:relative}
+.nsub{color:var(--mu);font-size:14px;margin:-6px 0 12px}
+.novs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:18px;margin:0 -18px;padding:2px 18px 12px;-webkit-overflow-scrolling:touch}
+.novs .card{flex:none;width:172px;scroll-snap-align:start}
+.novs .card img{height:172px;object-fit:contain;background:#fff}
+.novs .card::before{content:"NUEVO";position:absolute;top:10px;left:10px;z-index:2;background:#ff6b4a;color:#1d0d08;font-weight:800;font-size:11px;letter-spacing:.06em;padding:4px 9px;border-radius:99px}
+.novs[hidden],#novedades[hidden]{display:none}
 </style>
 </head>
 <body>
 <header class="hero"><div class="w">
 <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Logo de Nepo Shop"><circle cx="50" cy="50" r="46" fill="none" stroke="#ff6b4a" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="none" stroke="#f3efe6" stroke-width="1" opacity=".6"/><text x="50" y="62" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="38" font-weight="700" fill="#f3efe6">NS</text></svg>
 <p class="brand">Nepo Shop</p>
-<h1>Perfumes, electrodomésticos y mucho más</h1>
-<p>Encuentra lo que buscas y pídelo directo por WhatsApp.</p>
+<h1>Tu Smart TV, tu frío y tu bocina</h1>
+<p>Y mucho más: perfumes, electrodomésticos, bicis y calzado.</p>
+<div class="hrow"><div class="hi"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#f3efe6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="40" height="26" rx="3"/><path d="M17 41h14M24 35v6"/><path d="M20 17l10 5-10 5z" fill="#ff6b4a" stroke="#ff6b4a"/></svg><span>Smart TV</span></div><div class="hi"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#f3efe6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="3"/><path d="M13 19h22"/><path d="M30 9v6M30 24v9" stroke="#ff6b4a"/></svg><span>Fríos</span></div><div class="hi"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#f3efe6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="4" width="24" height="40" rx="4"/><circle cx="24" cy="16" r="4" fill="#ff6b4a" stroke="#ff6b4a"/><circle cx="24" cy="32" r="8"/></svg><span>Bocinas</span></div></div>
 <div class="btns"><a class="b b1" href="#catalogo">Ver productos</a><a class="b b2 wa" href="#">Escribir por WhatsApp</a></div>
 </div></header>
 <div class="w">
 <section><h2>¿Qué vendemos?</h2>
-<div class="cats"><div class="c"><span>🧴</span>Perfumes</div><div class="c"><span>🍳</span>Electrodomésticos</div><div class="c"><span>🚲</span>Y mucho más</div></div></section>
+<div class="cats"><div class="c"><span>📺</span>Smart TV</div><div class="c"><span>❄️</span>Fríos</div><div class="c"><span>🔊</span>Bocinas</div></div></section>
+<section id="novedades"><h2>Recién llegados</h2><p class="nsub">Productos agregados hace poco</p><div class="novs" id="novs"></div></section>
 <section id="catalogo"><h2>Catálogo</h2>
 <div class="bar"><input id="q" type="search" placeholder="Buscar: licuadora, perfume, café…" autocomplete="off"><div class="chips" id="chips"><button class="chip" type="button" data-cat="Todo" aria-pressed="true">Todo</button><button class="chip" type="button" data-cat="Perfumes" aria-pressed="false">Perfumes</button><button class="chip" type="button" data-cat="Electrodomésticos" aria-pressed="false">Electrodomésticos</button><button class="chip" type="button" data-cat="Hogar" aria-pressed="false">Hogar</button><button class="chip" type="button" data-cat="Calzado" aria-pressed="false">Calzado</button><button class="chip" type="button" data-cat="Bicis y motos" aria-pressed="false">Bicis y motos</button><button class="chip" type="button" data-cat="Energía solar" aria-pressed="false">Energía solar</button><button class="chip" type="button" data-cat="Otros" aria-pressed="false">Otros</button></div></div>
 <div class="meta" id="meta">86 productos</div>
@@ -155,7 +166,7 @@ var cat="Todo",term="";
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function apply(){
  var ws=norm(term).split(" ").filter(Boolean),n=0;
- document.querySelectorAll(".card").forEach(function(c){
+ document.querySelectorAll("#cg .card").forEach(function(c){
   var ok=(cat==="Todo"||c.dataset.c===cat)&&ws.every(function(w){return norm(c.dataset.s).indexOf(w)>-1});
   c.hidden=!ok;if(ok)n++});
  document.getElementById("meta").textContent=n+(n===1?" producto":" productos");
@@ -241,6 +252,12 @@ function pintarOps(){var box=document.getElementById("ops"),v=document.getElemen
  var m3=encodeURIComponent("Hola, quiero dejar mi opinión sobre mi compra en Nepo Shop:");var a=document.getElementById("opwa");
  a.href="whatsapp://send?phone="+WA+"&text="+m3;a.dataset.w="https://wa.me/"+WA+"?text="+m3}
 pintarOps();
+
+/* ---- Recién llegados: los últimos productos agregados al catálogo ---- */
+var NUEVOS_N=12;
+(function(){var box=document.getElementById("novs");
+ cards.slice(-NUEVOS_N).reverse().forEach(function(c){var k=c.cloneNode(true);k.hidden=false;k.classList.add("nuevo");box.appendChild(k)});
+ document.getElementById("novedades").hidden=!box.children.length})();
 </script>
 </body>
 </html>
